@@ -11,7 +11,7 @@ import {
 import { PageHeader } from "@/components/app/PageHeader";
 import { EmptyState } from "@/components/app/EmptyState";
 import { useAnalysisHistory } from "@/hooks/use-analysis-history";
-import { eligible } from "@/lib/analysis/model";
+import { eligible, type Analysis } from "@/lib/analysis/model";
 
 export function ConflictMatrix({ id }: { id?: string }) {
   const { analyses, loading, error, reload } = useAnalysisHistory();
@@ -120,7 +120,7 @@ export function ConflictMatrix({ id }: { id?: string }) {
               <p className="mt-2 break-words text-sm">
                 INSUFFICIENT STATUTORY EVIDENCE · Missing{" "}
                 {analysis.input.mode === "DEMO"
-                  ? "synthetic fixtures"
+                  ? "selected synthetic fixtures"
                   : "verified domain-matching provisions"}{" "}
                 for: {analysis.missingJurisdictions.join(", ")}.
               </p>
@@ -131,6 +131,7 @@ export function ConflictMatrix({ id }: { id?: string }) {
               applicability require legal review.
             </p>
           </div>
+          {analysis.sources.length > 0 && <ComparisonSummary analysis={analysis} />}
           {analysis.sources.length === 0 ? (
             <EmptyState
               icon={Grid3x3}
@@ -290,5 +291,67 @@ export function ConflictMatrix({ id }: { id?: string }) {
         </>
       )}
     </>
+  );
+}
+
+function ComparisonSummary({ analysis }: { analysis: Analysis }) {
+  const demo = analysis.input.mode === "DEMO";
+  const cols = [
+    {
+      title: `Similarities (${analysis.similarities.length})`,
+      empty: "No identical obligations found across jurisdictions.",
+      items: analysis.similarities.map((s) => ({
+        head: s.jurisdictions.join(" · "),
+        quote: s.obligations[0]?.quote ?? "",
+      })),
+    },
+    {
+      title: `Differences (${analysis.differences.length})`,
+      empty: "No jurisdiction-specific obligations found.",
+      items: analysis.differences.map((d) => ({
+        head: `Only in ${d.jurisdiction}`,
+        quote: d.obligation.quote,
+      })),
+    },
+    {
+      title: `Potential conflicts (${analysis.conflicts.length})`,
+      empty: "No opposing mandatory wording found.",
+      items: analysis.conflicts.map((c) => ({
+        head: "Opposite must / must not",
+        quote: `${c.left.quote.trim()} ↔ ${c.right.quote.trim()}`,
+      })),
+    },
+  ];
+  return (
+    <section aria-labelledby="comparison-heading" className="mb-6">
+      <h2 id="comparison-heading" className="mb-3 text-sm font-semibold">
+        Obligation comparison{demo ? " — SYNTHETIC, NOT REAL LAW" : " · exact quoted wording"}
+      </h2>
+      <div className="grid gap-4 md:grid-cols-3">
+        {cols.map((c) => (
+          <div key={c.title} className="min-w-0 rounded-lg border border-border bg-card p-4">
+            <h3 className="text-sm font-medium">{c.title}</h3>
+            {c.items.length === 0 ? (
+              <p className="mt-2 text-xs text-muted-foreground">{c.empty}</p>
+            ) : (
+              <ul className="mt-2 max-h-56 space-y-3 overflow-auto">
+                {c.items.slice(0, 50).map((it, i) => (
+                  <li key={i} className="text-xs">
+                    <p className="font-medium text-primary">{it.head}</p>
+                    <q className="mt-0.5 block break-words text-muted-foreground">
+                      {it.quote.trim()}
+                    </q>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Matching uses identical normalised must/shall wording only; differently worded equivalents
+        are not detected and require legal review.
+      </p>
+    </section>
   );
 }

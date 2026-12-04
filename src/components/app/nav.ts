@@ -1,6 +1,26 @@
-import { LayoutDashboard, FilePlus2, Library, Grid3x3, Network, FlaskConical, History, type LucideIcon } from "lucide-react";
+import {
+  LayoutDashboard,
+  FilePlus2,
+  Library,
+  Grid3x3,
+  Network,
+  FlaskConical,
+  History,
+  type LucideIcon,
+} from "lucide-react";
 
-export type NavItem = { title: string; url: "/" | "/new-analysis" | "/legal-corpus" | "/conflict-matrix" | "/architecture-solutions" | "/amendment-simulator" | "/analysis-history"; icon: LucideIcon };
+export type NavItem = {
+  title: string;
+  url:
+    | "/"
+    | "/new-analysis"
+    | "/legal-corpus"
+    | "/conflict-matrix"
+    | "/architecture-solutions"
+    | "/amendment-simulator"
+    | "/analysis-history";
+  icon: LucideIcon;
+};
 
 export const navItems: NavItem[] = [
   { title: "Overview", url: "/", icon: LayoutDashboard },

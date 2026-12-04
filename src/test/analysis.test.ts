@@ -138,3 +138,31 @@ describe("Analysis evidence workflow", () => {
     );
   });
 });
+
+import { buildDemoSources } from "@/lib/analysis/demo";
+describe("demo fixtures for selected jurisdictions", () => {
+  it("uses the actual selected jurisdictions and finds conflicts, similarities and differences", () => {
+    const js = ["India", "European Union", "Singapore"];
+    const sources = buildDemoSources(js, "Data protection");
+    const result = runAnalysis(
+      {
+        productName: "Demo app",
+        description: "A synthetic test product",
+        sourceJurisdiction: "India",
+        targetJurisdictions: ["European Union", "Singapore"],
+        domain: "Data protection",
+        mode: "DEMO",
+        sourceIds: sources.map((s) => s.id),
+      },
+      sources,
+    );
+    expect(result.sources.map((s) => s.jurisdiction)).toEqual(js);
+    expect(result.sources.every((s) => s.isSynthetic && s.title.includes("NOT REAL LAW"))).toBe(
+      true,
+    );
+    expect(result.missingJurisdictions).toEqual([]);
+    expect(result.conflicts.length).toBeGreaterThan(0);
+    expect(result.similarities.some((s) => s.jurisdictions.length === 3)).toBe(true);
+    expect(result.differences.some((d) => d.jurisdiction === "India")).toBe(true);
+  });
+});

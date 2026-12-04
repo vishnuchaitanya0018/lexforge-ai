@@ -13,6 +13,7 @@ const name = z
   .trim()
   .min(1, "This field is required")
   .max(100, "Use at most 100 characters")
+  // eslint-disable-next-line no-control-regex -- rejecting control characters is intentional
   .refine((v) => !/[\u0000-\u001f\u007f]/.test(v), "Remove control characters");
 export const analysisInputSchema = z
   .object({
@@ -58,6 +59,17 @@ export const analysisSchema = z
     sources: z.array(recordSchema).max(100),
     conflicts: z.array(conflictSchema).max(10000),
     missingJurisdictions: z.array(name).max(21),
+    // Older saved analyses predate these comparisons.
+    similarities: z
+      .array(
+        z.object({ jurisdictions: z.array(z.string()), obligations: z.array(obligationSchema) }),
+      )
+      .max(10000)
+      .default([]),
+    differences: z
+      .array(z.object({ jurisdiction: z.string(), obligation: obligationSchema }))
+      .max(10000)
+      .default([]),
     status: z.enum(["INSUFFICIENT STATUTORY EVIDENCE", "POTENTIAL CONFLICTS", "REVIEW REQUIRED"]),
   })
   .superRefine((v, ctx) => {
@@ -66,8 +78,13 @@ export const analysisSchema = z
       ctx.addIssue({ code: "custom", message: "Demo evidence cannot enter live analysis" });
     if (v.input.mode === "DEMO" && v.sources.some((s) => !s.isSynthetic))
       ctx.addIssue({ code: "custom", message: "Real evidence cannot enter demo analysis" });
-    for (const c of v.conflicts) {
-      for (const o of [c.left, c.right]) {
+    const cited = [
+      ...v.conflicts.flatMap((c) => [c.left, c.right]),
+      ...v.similarities.flatMap((x) => x.obligations),
+      ...v.differences.map((x) => x.obligation),
+    ];
+    {
+      for (const o of cited) {
         const source = v.sources.find((s) => s.id === o.sourceId);
         if (
           !ids.has(o.sourceId) ||
@@ -170,7 +187,25 @@ export function runAnalysis(value: unknown, rawSources: unknown): Analysis {
       groups.set(key, group);
     }
   }
+  const jurisdictionOf = (o: { sourceId: string }) =>
+    sources.find((s) => s.id === o.sourceId)?.jurisdiction ?? "";
+  const similarities: Analysis["similarities"] = [];
+  const differences: Analysis["differences"] = [];
+  for (const group of groups.values()) {
+    const owners = [...new Set(group.map(jurisdictionOf))];
+    if (owners.length === 1) {
+      for (const o of group) differences.push({ jurisdiction: owners[0] ?? "", obligation: o });
+      continue;
+    }
+    for (const polarity of [false, true]) {
+      const same = group.filter((o) => o.prohibited === polarity);
+      const js = [...new Set(same.map(jurisdictionOf))];
+      if (js.length > 1) similarities.push({ jurisdictions: js, obligations: same });
+    }
+  }
   return analysisSchema.parse({
+    similarities: similarities.slice(0, 10000),
+    differences: differences.slice(0, 10000),
     id: crypto.randomUUID(),
     createdAt: new Date().toISOString(),
     input,

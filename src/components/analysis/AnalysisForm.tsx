@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { FlaskConical, LoaderCircle, Play, Plus, Library } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ import {
   runAnalysis,
   type AnalysisInput,
 } from "@/lib/analysis/model";
-import { demoSources } from "@/lib/analysis/demo";
+import { buildDemoSources } from "@/lib/analysis/demo";
 import { saveAnalysis } from "@/lib/analysis/storage";
 
 const commonJurisdictions = [
@@ -73,15 +73,21 @@ export function AnalysisForm() {
     void reload();
   }, []);
   const demo = form.mode === "DEMO";
-  const pool = demo ? demoSources : sources.filter((s) => !s.isSynthetic);
-  const jurisdictions = [
-    ...new Set(
-      demo
-        ? pool.map((s) => s.jurisdiction)
-        : [...pool.map((s) => s.jurisdiction), ...commonJurisdictions, ...extra],
-    ),
-  ].sort();
   const selectedJurisdictions = [form.sourceJurisdiction, ...form.targetJurisdictions];
+  const realSources = useMemo(() => sources.filter((s) => !s.isSynthetic), [sources]);
+  const demoPool = useMemo(
+    () => buildDemoSources(selectedJurisdictions, form.domain),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedJurisdictions.join("\u0000"), form.domain],
+  );
+  const pool = demo ? demoPool : realSources;
+  const jurisdictions = [
+    ...new Set([
+      ...(demo ? [] : realSources.map((s) => s.jurisdiction)),
+      ...commonJurisdictions,
+      ...extra,
+    ]),
+  ].sort();
   const candidates = pool.filter(
     (s) => selectedJurisdictions.includes(s.jurisdiction) && inDomain(s, form.domain),
   );
@@ -109,7 +115,7 @@ export function AnalysisForm() {
     try {
       // Yield so the loading state is painted before bounded browser-only comparison.
       await new Promise((resolve) => setTimeout(resolve, 30));
-      const fresh = demo ? demoSources : await listSources();
+      const fresh = demo ? demoPool : await listSources();
       const result = runAnalysis(parsed.data, fresh);
       await saveAnalysis(result);
       await navigate({ to: "/conflict-matrix", search: { id: result.id } });
@@ -147,8 +153,6 @@ export function AnalysisForm() {
               setForm((f) => ({
                 ...f,
                 mode: on ? "DEMO" : "LIVE",
-                sourceJurisdiction: on ? "Demo Jurisdiction A" : "",
-                targetJurisdictions: on ? ["Demo Jurisdiction B"] : [],
               }));
               setExcluded([]);
               setErrors({});
@@ -287,36 +291,34 @@ export function AnalysisForm() {
                 ))}
             </div>
             {fieldError("targetJurisdictions")}
-            {!demo && (
-              <div className="mt-4 flex gap-2">
-                <Input
-                  aria-label="Additional jurisdiction"
-                  placeholder="Additional jurisdiction"
-                  maxLength={100}
-                  value={custom}
-                  onChange={(e) => setCustom(e.target.value)}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  aria-label="Add jurisdiction"
-                  onClick={() => {
-                    const valid = analysisInputSchema.shape.sourceJurisdiction.safeParse(custom);
-                    if (!valid.success) {
-                      setError(
-                        "Enter a jurisdiction name without control characters (maximum 100 characters).",
-                      );
-                      return;
-                    }
-                    setExtra((v) => [...new Set([...v, valid.data])]);
-                    setCustom("");
-                    setError("");
-                  }}
-                >
-                  <Plus />
-                </Button>
-              </div>
-            )}
+            <div className="mt-4 flex gap-2">
+              <Input
+                aria-label="Additional jurisdiction"
+                placeholder="Additional jurisdiction"
+                maxLength={100}
+                value={custom}
+                onChange={(e) => setCustom(e.target.value)}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                aria-label="Add jurisdiction"
+                onClick={() => {
+                  const valid = analysisInputSchema.shape.sourceJurisdiction.safeParse(custom);
+                  if (!valid.success) {
+                    setError(
+                      "Enter a jurisdiction name without control characters (maximum 100 characters).",
+                    );
+                    return;
+                  }
+                  setExtra((v) => [...new Set([...v, valid.data])]);
+                  setCustom("");
+                  setError("");
+                }}
+              >
+                <Plus />
+              </Button>
+            </div>
           </fieldset>
           <section className="border-y border-border py-5">
             <div className="flex flex-wrap items-center justify-between gap-3">

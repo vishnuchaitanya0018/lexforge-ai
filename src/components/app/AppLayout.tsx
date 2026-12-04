@@ -11,7 +11,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-border bg-background/95 px-4 backdrop-blur">
             <SidebarTrigger />
-            <span className="min-w-0 truncate text-sm text-muted-foreground">Cross-Jurisdictional Regulatory Conflict Resolver</span>
+            <span className="min-w-0 truncate text-sm text-muted-foreground">
+              Cross-Jurisdictional Regulatory Conflict Resolver
+            </span>
             <div className="ml-auto">
               <ThemeToggle />
             </div>
