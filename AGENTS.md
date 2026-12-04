@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- App shell lives in src/components/app (AppLayout wraps <Outlet /> in __root); nav items are defined once in nav.ts — keeps sidebar and routes in sync.
+- One route file per sidebar page; page head() via src/lib/meta.ts pageHead — consistent SEO with no duplication.
+- Never show invented legal analysis or statutory citations; use empty states until real data exists — hackathon integrity requirement.
