@@ -1,16 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Library } from "lucide-react";
-import { SimplePage } from "@/components/app/SimplePage";
+import { Registry } from "@/components/corpus/Registry";
 import { pageHead } from "@/lib/meta";
 
 export const Route = createFileRoute("/legal-corpus")({
-  head: () => pageHead("Legal Corpus", "Statutes, regulations and guidance documents you add as verified sources."),
-  component: Page,
+  head: () =>
+    pageHead(
+      "Verified Legal Source Registry",
+      "Register official legislation, preserve exact statutory text and review evidence with local browser storage.",
+    ),
+  component: Registry,
 });
-
-function Page() {
-  return (
-    <SimplePage title="Legal Corpus" description="Statutes, regulations and guidance documents you add as verified sources." icon={Library}
-      emptyTitle="No legal sources added" emptyText="Add official statutory texts and regulations here. LexForge only cites provisions that exist in this corpus." />
-  );
-}

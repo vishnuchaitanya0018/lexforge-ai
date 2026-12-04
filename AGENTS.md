@@ -33,3 +33,6 @@ use the editor.
 - App shell lives in src/components/app (AppLayout wraps <Outlet /> in __root); nav items are defined once in nav.ts — keeps sidebar and routes in sync.
 - One route file per sidebar page; page head() via src/lib/meta.ts pageHead — consistent SEO with no duplication.
 - Never show invented legal analysis or statutory citations; use empty states until real data exists — hackathon integrity requirement.
+- Keep the source registry browser-only in IndexedDB, validating records at read/write boundaries; this provides local persistence without transmitting legal documents.
+- Preserve provision text and provenance as immutable records, registering amendments separately; status updates may only change verification fields.
+- Load PDF.js and its bundled worker dynamically during document upload; this keeps browser-only PDF extraction out of SSR execution.
