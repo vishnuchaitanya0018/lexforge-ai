@@ -120,7 +120,7 @@ function normalise(v: string) {
     .replace(/\s+/g, " ")
     .trim();
 }
-function obligations(source: SourceRecord) {
+export function obligations(source: SourceRecord) {
   const result: z.infer<typeof obligationSchema>[] = [];
   for (const quote of source.text.match(/[^.!?\n]+(?:[.!?]|$)/g) ?? []) {
     // Deliberately refuse conditional clauses; their legal applicability needs human review.
