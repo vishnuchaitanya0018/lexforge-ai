@@ -36,3 +36,6 @@ use the editor.
 - Keep the source registry browser-only in IndexedDB, validating records at read/write boundaries; this provides local persistence without transmitting legal documents.
 - Preserve provision text and provenance as immutable records, registering amendments separately; status updates may only change verification fields.
 - Load PDF.js and its bundled worker dynamically during document upload; this keeps browser-only PDF extraction out of SSR execution.
+- Keep analysis inputs, comparison rules and validated immutable evidence snapshots in src/lib/analysis, with IndexedDB history isolated from the source registry; legal documents stay browser-only and past results retain provenance.
+- Detect only explicit opposing must/shall clauses with identical normalized subjects and actions, excluding conditional clauses; conservative candidate detection must never imply a complete legal assessment.
+- Select analysis history by an optional validated matrix search ID, defaulting to the latest live result; demo fixtures and demo history remain explicitly separated from real evidence.
