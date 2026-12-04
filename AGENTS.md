@@ -39,3 +39,4 @@ use the editor.
 - Keep analysis inputs, comparison rules and validated immutable evidence snapshots in src/lib/analysis, with IndexedDB history isolated from the source registry; legal documents stay browser-only and past results retain provenance.
 - Detect only explicit opposing must/shall clauses with identical normalized subjects and actions, excluding conditional clauses; conservative candidate detection must never imply a complete legal assessment.
 - Select analysis history by an optional validated matrix search ID, defaulting to the latest live result; demo fixtures and demo history remain explicitly separated from real evidence.
+- Theme: light tokens in :root, dark in .dark (default via html class); ThemeToggle persists to localStorage and an inline head script applies it pre-paint — no flash, no theme dependency.
